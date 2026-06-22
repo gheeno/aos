@@ -343,13 +343,16 @@ You've likely used POM in your Selenium work. We're applying the same pattern he
 **Our POM structure:**
 
 ```
-sample_tests/
+playwright_tests/
 ├── pages/
-│   ├── base_page.py          ← Common Page Actions class
-│   ├── login_page.py         ← LoginPage
-│   └── inventory_page.py     ← InventoryPage
-├── conftest.py               ← pytest fixtures (browser setup, page object instantiation)
-└── test_login.py             ← Test cases using page objects
+│   ├── base_page.py              ← Common Page Actions class
+│   ├── login_page.py             ← LoginPage
+│   └── inventory_page.py         ← InventoryPage
+├── features/
+│   └── login.feature             ← Gherkin BDD scenarios
+├── conftest.py                   ← pytest fixtures (browser setup, page object instantiation)
+├── playwright_test_login.py      ← Standard pytest test cases
+└── playwright_test_login_bdd.py  ← BDD step definitions + scenarios()
 ```
 
 **`BasePage` — the Common Page Actions class**
@@ -482,19 +485,27 @@ aos/
 │   └── PHASE_3_PLAN.md
 │
 ├── agents/
-│   ├── playwright_agent.py        ← Agent 1: runs tests
-│   └── review_agent.py            ← Agent 2: analyzes failures
+│   ├── agent_review.py            ← Review Agent: LLM diagnoses failures
+│   ├── agent_playwright_v1.py     ← Phase 1 reference: single agent + tool loop
+│   └── agent_smoke_test.py        ← LLM smoke test (no tools)
+│
+├── runners/
+│   └── testrunner_playwright.py   ← Runs pytest via subprocess (no LLM)
 │
 ├── orchestrator/
-│   └── graph.py                   ← LangGraph wiring
+│   ├── state.py                   ← GraphState TypedDict
+│   └── graph.py                   ← LangGraph wiring + conditional router
 │
-├── sample_tests/                  ← Playwright tests (Page Object Model)
+├── playwright_tests/              ← Playwright tests (Page Object Model + BDD)
 │   ├── pages/
 │   │   ├── base_page.py           ← Common Page Actions class (all shared actions live here)
 │   │   ├── login_page.py          ← saucedemo.com login page object
 │   │   └── inventory_page.py      ← saucedemo.com inventory page object
+│   ├── features/
+│   │   └── login.feature          ← Gherkin BDD scenarios
 │   ├── conftest.py                ← pytest fixtures: browser setup, page object injection
-│   └── test_login.py             ← Login test cases (1 passing, 1 intentional fail)
+│   ├── playwright_test_login.py   ← Standard pytest test cases
+│   └── playwright_test_login_bdd.py ← BDD step definitions + scenarios()
 │
 ├── reports/
 │   └── screenshots/               ← Captured on test failure for agent context

@@ -45,7 +45,7 @@ This is called **shared state**. It's the memory of the entire run.
 
 ---
 
-## Worker 1 — The Test Runner (`playwright_agent.py`)
+## Worker 1 — The Test Runner (`runners/testrunner_playwright.py`)
 
 ```python
 def playwright_node(state: GraphState) -> dict:
@@ -85,7 +85,7 @@ This is called a **conditional edge**. The path through the team changes dependi
 
 ---
 
-## Worker 2 — The Analyst (`review_agent.py`)
+## Worker 2 — The Analyst (`agents/agent_review.py`)
 
 ```python
 def review_node(state: GraphState) -> dict:
