@@ -1,0 +1,21 @@
+[project]
+name = "aos"
+version = "0.1.0"
+description = "Agent Orchestration System — learning project"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=0.3.0",
+    "langchain-ollama>=0.2.0",
+    "langgraph>=0.2.0",
+    "playwright>=1.47.0",
+    "pytest>=8.3.0",
+    "pytest-playwright>=0.5.0",
+    "pytest-bdd>=7.0.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["playwright_tests"]
+# Adds playwright_tests/ to sys.path so `from pages.login_page import LoginPage` works
+pythonpath = ["playwright_tests"]
+# Collect both standard test_*.py and project-convention playwright_test_*.py files
+python_files = ["test_*.py", "playwright_test_*.py"]
