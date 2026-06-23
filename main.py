@@ -14,6 +14,7 @@ if __name__ == "__main__":
         "headed": "--headed" in sys.argv,
         "test_output": "",
         "has_failures": False,
+        "ollama_available": True,
         "review": "",
         "report": "",
     })
