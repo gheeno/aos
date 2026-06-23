@@ -1,24 +1,29 @@
 """
-Phase 2 — Node 2: Review Agent.
+Phase 3 — Node 2: Review Agent.
 
-Sends the raw pytest output to the LLM and gets a plain-English diagnosis back.
-One-shot call — no tool loop needed, the LLM has all context in one message.
-Only runs when has_failures is True (the graph router skips it otherwise).
+One-shot LLM call with a tuned prompt that handles both standard pytest
+output and BDD scenario output. Only runs when has_failures is True.
 """
 from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from orchestrator.state import GraphState
 
-SYSTEM_PROMPT = """You are a test automation expert. You will receive pytest output containing one or more test failures.
+SYSTEM_PROMPT = """You are a senior test automation engineer reviewing pytest output.
 
-For each failed test:
-1. Name the test
-2. State what assertion or error caused the failure (one sentence)
-3. Give the most likely root cause (one sentence)
-4. Suggest one concrete fix
+The output may contain standard pytest tests OR BDD (Gherkin) scenarios.
+BDD test names follow the pattern: test_<scenario_name_in_snake_case>.
 
-Be direct. No preamble. No markdown headers. Output one block per failure."""
+For each FAILED test, output exactly this structure — no extra text, no markdown:
+
+TEST: <full test name>
+TYPE: [assertion failure | setup failure | timeout | other]
+STEP FAILED: <the specific assertion or step that broke — one sentence>
+ROOT CAUSE: <most likely reason — one sentence>
+FIX: <one concrete code change to make it pass>
+
+Separate each block with a blank line.
+If a test name looks like a BDD scenario, reference the Gherkin step that failed, not the Python function name."""
 
 
 def review_node(state: GraphState) -> dict:

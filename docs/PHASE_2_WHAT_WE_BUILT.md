@@ -9,10 +9,12 @@
 
 ```
 aos/
+├── runners/
+│   ├── __init__.py
+│   └── testrunner_playwright.py ← Node 1: runs tests, no LLM
 ├── agents/
 │   ├── __init__.py
-│   ├── playwright_agent.py    ← Node 1: runs tests, no LLM
-│   └── review_agent.py        ← Node 2: diagnoses failures with LLM
+│   └── agent_review.py          ← Node 2: diagnoses failures with LLM
 ├── orchestrator/
 │   ├── __init__.py
 │   ├── state.py               ← Shared memory (GraphState)
@@ -53,11 +55,11 @@ This replaces Phase 1's growing `messages` list. Instead of the entire conversat
 
 ---
 
-### `agents/playwright_agent.py` — Node 1: `playwright_node`
+### `runners/testrunner_playwright.py` — Node 1: `playwright_node`
 
 ```python
 def playwright_node(state: GraphState) -> dict:
-    cmd = [sys.executable, "-m", "pytest", "sample_tests/test_login.py",
+    cmd = [sys.executable, "-m", "pytest", state["test_path"],
            "-v", "--tb=short", "--no-header"]
     if state.get("headed"):
         cmd.append("--headed")
@@ -78,7 +80,7 @@ def playwright_node(state: GraphState) -> dict:
 
 ---
 
-### `agents/review_agent.py` — Node 2: `review_node`
+### `agents/agent_review.py` — Node 2: `review_node`
 
 ```python
 SYSTEM_PROMPT = """You are a test automation expert..."""
@@ -96,7 +98,7 @@ def review_node(state: GraphState) -> dict:
 
 **Key design decision — one-shot LLM call**: Unlike Phase 1's ReAct loop (think → tool → think → tool → ...), this node makes a single LLM call. The LLM already has everything it needs in `state["test_output"]`. No tools are needed — it's just reasoning about text. A loop would be wasted round-trips.
 
-**`SYSTEM_PROMPT`**: The instructions that shape what the LLM outputs. It tells the model to be a test automation expert, structure the output consistently (name → assertion error → root cause → fix), and skip preamble. This is where the "personality" of the Review Agent lives. Phase 3 will tune this further.
+**`SYSTEM_PROMPT`**: The instructions that shape what the LLM outputs. It tells the model to be a test automation expert, structure the output consistently (name → assertion error → root cause → fix), and skip preamble. This is where the "personality" of the Review Agent lives. Phase 3 tuned this further — see `agents/agent_review.py` for the current prompt.
 
 **Only runs when needed**: This node is only called when `has_failures` is `True`. If all tests pass, the graph router skips it entirely — no LLM token spend for a clean run.
 
