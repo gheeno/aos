@@ -43,6 +43,7 @@ if __name__ == "__main__":
         "test_path": test_path,
         "test_output": "",
         "has_failures": False,
+        "ollama_available": True,
         "review": "",
         "report": "",
     })
